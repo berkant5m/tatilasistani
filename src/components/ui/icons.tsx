@@ -34,6 +34,7 @@ export {
   SailboatIcon as Sailboat,
   FloppyDiskIcon as Save,
   SealCheckIcon as SealCheck,
+  StarIcon as Star,
   MagnifyingGlassIcon as Search,
   GearSixIcon as Settings,
   ShieldCheckIcon as ShieldCheck,

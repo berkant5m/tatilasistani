@@ -29,6 +29,7 @@ const schema = z.object({
   UPSTASH_REDIS_REST_TOKEN: optionalString,
   PUBLIC_LIVE_PAYMENTS: optionalString,
   AGENT_METADATA_ORIGIN: optionalString,
+  TRIP_PROOF_ADDRESS: optionalString,
 });
 
 export type ProviderAgentIds = Readonly<Record<string, bigint>>;
@@ -70,6 +71,9 @@ function loadConfig() {
       ? (env.BUYER_PRIVATE_KEY as Hex)
       : undefined;
 
+  const tripProof =
+    env.TRIP_PROOF_ADDRESS && isAddress(env.TRIP_PROOF_ADDRESS) ? getAddress(env.TRIP_PROOF_ADDRESS) : undefined;
+
   const appUrl = resolveAppUrl(env);
   return Object.freeze({
     appUrl,
@@ -80,6 +84,8 @@ function loadConfig() {
     agentIds: parseAgentIds(env.AGENT_IDS),
     payTo: payTo as Address | undefined,
     buyerKey,
+    /** Deployed TripProof contract (seals trips and writes ERC-8004 ratings). */
+    tripProof: tripProof as Address | undefined,
     sessionSecret: env.SESSION_SECRET,
     operatorSecret: env.OPERATOR_SECRET,
     redis:
@@ -111,6 +117,7 @@ export function liveReadiness(config = serverConfig()) {
     buyer,
     sessions,
     durableStore: Boolean(config.redis),
+    tripProof: Boolean(config.tripProof) && buyer,
     payments: discovery && paidEndpoint && buyer && sessions,
   };
 }

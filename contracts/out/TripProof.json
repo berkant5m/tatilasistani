@@ -1,0 +1,385 @@
+{
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "contract IReputationRegistry",
+          "name": "reputation_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "recorder",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "tripId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "AlreadySealed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        }
+      ],
+      "name": "DuplicateAgent",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint8",
+          "name": "rating",
+          "type": "uint8"
+        }
+      ],
+      "name": "InvalidRating",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidServices",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidTrip",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotRecorder",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recorder",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "allowed",
+          "type": "bool"
+        }
+      ],
+      "name": "RecorderSet",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "tripId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "tripHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recorder",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256[]",
+          "name": "agentIds",
+          "type": "uint256[]"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8[]",
+          "name": "ratings",
+          "type": "uint8[]"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32[]",
+          "name": "payments",
+          "type": "bytes32[]"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "tripURI",
+          "type": "string"
+        }
+      ],
+      "name": "TripSealed",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_SERVICES",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "TAG1",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "TAG2",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "isRecorder",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "tripId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isSealed",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "reputation",
+      "outputs": [
+        {
+          "internalType": "contract IReputationRegistry",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "tripId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "tripHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256[]",
+          "name": "agentIds",
+          "type": "uint256[]"
+        },
+        {
+          "internalType": "uint8[]",
+          "name": "ratings",
+          "type": "uint8[]"
+        },
+        {
+          "internalType": "bytes32[]",
+          "name": "payments",
+          "type": "bytes32[]"
+        },
+        {
+          "internalType": "string",
+          "name": "tripURI",
+          "type": "string"
+        }
+      ],
+      "name": "sealTrip",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "seals",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "tripHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "recorder",
+          "type": "address"
+        },
+        {
+          "internalType": "uint64",
+          "name": "sealedAt",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint8",
+          "name": "services",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "recorder",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "allowed",
+          "type": "bool"
+        }
+      ],
+      "name": "setRecorder",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalTrips",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60a060405234801561000f575f5ffd5b50604051610e5b380380610e5b83398101604081905261002e91610127565b6001600160a01b038216158061004b57506001600160a01b038116155b156100695760405163d92e233d60e01b815260040160405180910390fd5b6001600160a01b038083166080525f80546001600160a01b031916339081178255918316815260026020526040808220805460ff19166001179055517f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0908290a3604051600181526001600160a01b038216907ff36785c4cc49b452cea097975e887a69971f39688674af50cb3b1cb7e18c34829060200160405180910390a2505061015f565b6001600160a01b0381168114610124575f5ffd5b50565b5f5f60408385031215610138575f5ffd5b825161014381610110565b602084015190925061015481610110565b809150509250929050565b608051610cdd61017e5f395f818161024b01526107780152610cdd5ff3fe608060405234801561000f575f5ffd5b50600436106100b1575f3560e01c8063709988a21161006e578063709988a2146101d95780638da5cb5b14610209578063a279fc2714610233578063c52164c614610246578063f2fde38b1461026d578063f525b67914610280575f5ffd5b80630349f9d1146100b55780630646e2be1461013f57806307940ea2146101835780632d6f89d714610199578063646ce049146101a25780636b39349f146101c4575b5f5ffd5b6101016100c336600461089f565b60036020525f9081526040902080546001909101546001600160a01b03811690600160a01b81046001600160401b031690600160e01b900460ff1684565b604080519485526001600160a01b0390931660208501526001600160401b039091169183019190915260ff1660608201526080015b60405180910390f35b61017361014d36600461089f565b5f90815260036020526040902060010154600160a01b90046001600160401b0316151590565b6040519015158152602001610136565b61018b600881565b604051908152602001610136565b61018b60015481565b6101736101b03660046108d1565b60026020525f908152604090205460ff1681565b6101d76101d23660046108f1565b6102ac565b005b6101fc604051806040016040528060048152602001630747269760e41b81525081565b6040516101369190610958565b5f5461021b906001600160a01b031681565b6040516001600160a01b039091168152602001610136565b6101d76102413660046109ee565b61035b565b61021b7f000000000000000000000000000000000000000000000000000000000000000081565b6101d761027b3660046108d1565b6106c2565b6101fc6040518060400160405280600d81526020016c746174696c6173697374616e6960981b81525081565b5f546001600160a01b031633146102d6576040516330cd747160e01b815260040160405180910390fd5b6001600160a01b0382166102fd5760405163d92e233d60e01b815260040160405180910390fd5b6001600160a01b0382165f81815260026020908152604091829020805460ff191685151590811790915591519182527ff36785c4cc49b452cea097975e887a69971f39688674af50cb3b1cb7e18c3482910160405180910390a25050565b335f9081526002602052604090205460ff1661038a5760405163787a22eb60e01b815260040160405180910390fd5b891580610395575088155b156103b357604051630927890f60e31b815260040160405180910390fd5b868015806103c15750600881115b806103cc5750858114155b806103d75750600884115b156103f457604051623c2eed60e81b815260040160405180910390fd5b5f8b815260036020526040902060010154600160a01b90046001600160401b03161561043b5760405163f90bb51360e01b8152600481018c90526024015b60405180910390fd5b5f5b8181101561057857600188888381811061045957610459610acd565b905060200201602081019061046e9190610af1565b60ff1610806104a65750600588888381811061048c5761048c610acd565b90506020020160208101906104a19190610af1565b60ff16115b156104f1578787828181106104bd576104bd610acd565b90506020020160208101906104d29190610af1565b6040516377f73f8960e01b815260ff9091166004820152602401610432565b5f5b8181101561056f578a8a8381811061050d5761050d610acd565b905060200201358b8b8381811061052657610526610acd565b9050602002013503610567578a8a8381811061054457610544610acd565b905060200201356040516318d4bce560e11b815260040161043291815260200190565b6001016104f3565b5060010161043d565b5060405180608001604052808b8152602001336001600160a01b03168152602001426001600160401b031681526020018260ff1681525060035f8d81526020019081526020015f205f820151815f01556020820151816001015f6101000a8154816001600160a01b0302191690836001600160a01b0316021790555060408201518160010160146101000a8154816001600160401b0302191690836001600160401b03160217905550606082015181600101601c6101000a81548160ff021916908360ff16021790555090505060015f815460010191905081905550610663898989898e888861076c565b336001600160a01b03168b7f1201c5c9a20b545963345405d5e10174892bbdc2b7aeb8f7d6e78fecda6f6eb38c8c8c8c8c8c8c8c8c6040516106ad99989796959493929190610b62565b60405180910390a35050505050505050505050565b5f546001600160a01b031633146106ec576040516330cd747160e01b815260040160405180910390fd5b6001600160a01b0381166107135760405163d92e233d60e01b815260040160405180910390fd5b5f80546040516001600160a01b03808516939216917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e091a35f80546001600160a01b0319166001600160a01b0392909216919091179055565b5f5b86811015610895577f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316633c036a7e8989848181106107b7576107b7610acd565b905060200201358888858181106107d0576107d0610acd565b90506020020160208101906107e59190610af1565b6107f39060ff166014610bef565b5f604051806040016040528060048152602001630747269760e41b8152506040518060400160405280600d81526020016c746174696c6173697374616e6960981b81525089898c6040518963ffffffff1660e01b815260040161085d989796959493929190610c2d565b5f604051808303815f87803b158015610874575f5ffd5b505af1158015610886573d5f5f3e3d5ffd5b5050505080600101905061076e565b5050505050505050565b5f602082840312156108af575f5ffd5b5035919050565b80356001600160a01b03811681146108cc575f5ffd5b919050565b5f602082840312156108e1575f5ffd5b6108ea826108b6565b9392505050565b5f5f60408385031215610902575f5ffd5b61090b836108b6565b91506020830135801515811461091f575f5ffd5b809150509250929050565b5f81518084528060208401602086015e5f602082860101526020601f19601f83011685010191505092915050565b602081525f6108ea602083018461092a565b5f5f83601f84011261097a575f5ffd5b5081356001600160401b03811115610990575f5ffd5b6020830191508360208260051b85010111156109aa575f5ffd5b9250929050565b5f5f83601f8401126109c1575f5ffd5b5081356001600160401b038111156109d7575f5ffd5b6020830191508360208285010111156109aa575f5ffd5b5f5f5f5f5f5f5f5f5f5f60c08b8d031215610a07575f5ffd5b8a35995060208b0135985060408b01356001600160401b03811115610a2a575f5ffd5b610a368d828e0161096a565b90995097505060608b01356001600160401b03811115610a54575f5ffd5b610a608d828e0161096a565b90975095505060808b01356001600160401b03811115610a7e575f5ffd5b610a8a8d828e0161096a565b90955093505060a08b01356001600160401b03811115610aa8575f5ffd5b610ab48d828e016109b1565b915080935050809150509295989b9194979a5092959850565b634e487b7160e01b5f52603260045260245ffd5b803560ff811681146108cc575f5ffd5b5f60208284031215610b01575f5ffd5b6108ea82610ae1565b8183525f6001600160fb1b03831115610b21575f5ffd5b8260051b80836020870137939093016020019392505050565b81835281816020850137505f828201602090810191909152601f909101601f19169091010190565b89815260a060208201525f610b7b60a083018a8c610b0a565b828103604084015287815288906020015f5b89811015610bb55760ff610ba084610ae1565b16825260209283019290910190600101610b8d565b508381036060850152610bc981888a610b0a565b9150508281036080840152610bdf818587610b3a565b9c9b505050505050505050505050565b6fffffffffffffffffffffffffffffffff8181168382160290811690818114610c2657634e487b7160e01b5f52601160045260245ffd5b5092915050565b88815287600f0b602082015260ff8716604082015261010060608201525f610c5961010083018861092a565b8281036080840152610c6b818861092a565b90508281038060a08501525f82526020810160c085015250610c91602082018688610b3a565b9150508260e0830152999850505050505050505056fea2646970667358221220f07d775a21897884fa67b402d372776c550c8efe41e3cc88372a989268d5be2064736f6c634300081e0033"
+}

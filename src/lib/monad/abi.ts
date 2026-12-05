@@ -14,6 +14,7 @@ export const identityRegistryAbi = parseAbi([
 /** Read-only subset of the ERC-8004 ReputationRegistry. */
 export const reputationRegistryAbi = parseAbi([
   "function getClients(uint256 agentId) view returns (address[])",
+  "function readAllFeedback(uint256 agentId, address[] clientAddresses, string tag1, string tag2, bool includeRevoked) view returns (address[] clients, uint64[] feedbackIndexes, int128[] values, uint8[] valueDecimals, string[] tag1s, string[] tag2s, bool[] revokedStatuses)",
 ]);
 
 export const erc20Abi = parseAbi([

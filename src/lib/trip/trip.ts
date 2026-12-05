@@ -31,6 +31,17 @@ export interface TripPayment {
   amountAtomic: string;
 }
 
+/** A trip sealed on Monad through the TripProof contract. */
+export interface TripSeal {
+  txHash: string;
+  blockNumber: string;
+  /** keccak256 of the sealed trip.md (see `sealSource`). */
+  tripHash: string;
+  contract: string;
+  sealedAt: string;
+  ratings: Array<{ agentId: string; agentName: string; stars: number }>;
+}
+
 export interface Trip {
   id: string;
   schema: "tatilasistani/trip@0.1";
@@ -47,6 +58,7 @@ export interface Trip {
   payments: TripPayment[];
   planner: "scripted";
   status: "demo-plan";
+  proof?: TripSeal;
 }
 
 export function buildTrip(args: {
@@ -121,6 +133,9 @@ function buildItinerary(nights: number, items: TripItem[]): Trip["itinerary"] {
   });
 }
 
+/** The exact document that gets fingerprinted when a trip is sealed: trip.md with receipts, without the proof section. */
+export const sealSource = (trip: Trip) => toTripMarkdown({ ...trip, proof: undefined }, { includeReceipts: true });
+
 export function toTripMarkdown(trip: Trip, opts: { includeReceipts: boolean }): string {
   const front = {
     schema: trip.schema,
@@ -152,6 +167,19 @@ export function toTripMarkdown(trip: Trip, opts: { includeReceipts: boolean }): 
   else {
     lines.push("Testnet API fees (separate from the travel budget), verified on Monad Testnet:", "");
     for (const p of trip.payments) lines.push(`- ${p.provider}: ${formatUsdc(p.amountAtomic)} · block ${p.blockNumber} · [${p.txHash.slice(0, 10)}…](${explorer.tx(p.txHash)})`);
+  }
+
+  if (trip.proof && opts.includeReceipts) {
+    const p = trip.proof;
+    lines.push(
+      "",
+      "## Proof",
+      "Sealed on Monad Testnet by the TripProof contract. Ratings are public in the ERC-8004 Reputation Registry.",
+      "",
+      `- Fingerprint: \`${p.tripHash}\` (keccak256 of this file without this section)`,
+      `- Ratings: ${p.ratings.map((r) => `${r.agentName} ${r.stars}/5`).join(" · ")}`,
+      `- Transaction: block ${p.blockNumber} · [${p.txHash.slice(0, 10)}…](${explorer.tx(p.txHash)})`,
+    );
   }
   return serializeFrontMatter(front, lines.join("\n"));
 }

@@ -1,4 +1,4 @@
-import { ArrowUpRight, ArrowsClockwise, Fingerprint, FileText, Lock, Receipt, Search, ShieldCheck, Sparkle } from "@/components/ui/icons";
+import { ArrowUpRight, ArrowsClockwise, Fingerprint, FileText, Lock, Receipt, SealCheck, Search, ShieldCheck, Sparkle } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 import { MonadLogo, MonadMark } from "@/components/brand/monad-logo";
@@ -149,6 +149,7 @@ const PILLARS = [
   { icon: Fingerprint, title: "Identity", body: "Every service agent holds an ERC-8004 identity on Monad: an owner, a wallet and a link to its public registration file." },
   { icon: Search, title: "Discovery", body: "Your agent reads those identities from the registry, resolves their manifests and keeps only services that match your request." },
   { icon: Receipt, title: "Settlement", body: "Paid endpoints answer with HTTP 402. After you approve a small budget, your agent settles in test USDC via x402 and verifies the receipt." },
+  { icon: SealCheck, title: "Proof", body: "Seal a finished trip like a notary stamp. Its fingerprint and your rating for each service are written on Monad, where nobody can edit or delete them." },
 ];
 
 export function MonadSection() {

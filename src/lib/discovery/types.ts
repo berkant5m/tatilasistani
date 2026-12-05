@@ -22,6 +22,8 @@ export interface DiscoveredAgent {
     agentWallet: string;
     agentURI: string;
     feedbackClients: number;
+    /** Ratings left through TripProof after sealed trips (ERC-8004 Reputation Registry). */
+    reputation: { count: number; stars: number } | null;
   } | null;
   error: string | null;
 }

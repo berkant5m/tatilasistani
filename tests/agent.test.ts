@@ -44,3 +44,16 @@ describe("traveler.md", () => {
     expect(() => fromTravelerMarkdown(md.replace("traveler@0.1", "traveler@9"))).toThrow();
   });
 });
+
+describe("trip proof", () => {
+  it("fingerprints trip.md without its proof section", async () => {
+    const { buildTrip, sealSource, toTripMarkdown } = await import("@/lib/trip/trip");
+    const { tripDocumentHash } = await import("@/lib/trip/proof");
+    const trip = buildTrip({ id: "trip_test", request: "Antalya", intent: parseIntent("Five nights in Antalya for two", DEFAULT_PROFILE), selected: [], quotes: {}, now: new Date(0) });
+    const sealed = { ...trip, proof: { txHash: `0x${"1".repeat(64)}`, blockNumber: "1", tripHash: tripDocumentHash(sealSource(trip)), contract: `0x${"2".repeat(40)}`, sealedAt: new Date(0).toISOString(), ratings: [] } };
+    const exported = toTripMarkdown(sealed, { includeReceipts: true });
+    const withoutProof = exported.replace(/\n\n## Proof[\s\S]*?(?=\n*$)/, "");
+    expect(exported).toContain("## Proof");
+    expect(tripDocumentHash(withoutProof)).toBe(sealed.proof.tripHash);
+  });
+});

@@ -122,7 +122,7 @@ function AgentCard({ agent, onOpen }: { agent: DiscoveredAgent; onOpen: () => vo
         <p className="mt-1 text-[13px] leading-[1.5] text-muted">{agent.tagline}</p>
         <dl className="mt-5 grid w-full grid-cols-2 gap-3 border-t border-line pt-4 text-[12px]">
           <div><dt className="text-muted">Owner</dt><dd className="mt-0.5 font-mono">{agent.chain ? shortHash(agent.chain.owner, 4) : "—"}</dd></div>
-          <div><dt className="text-muted">Reputation</dt><dd className="mt-0.5">{agent.chain ? (agent.chain.feedbackClients ? `${agent.chain.feedbackClients} reviewers` : "No feedback yet") : "—"}</dd></div>
+          <div><dt className="text-muted">Reputation</dt><dd className="mt-0.5">{reputationLabel(agent.chain)}</dd></div>
           <div className="col-span-2"><dt className="text-muted">Capabilities</dt><dd className="mt-1 flex flex-wrap gap-1">{(agent.capabilities.length ? agent.capabilities : ["unknown"]).map((c) => <span key={c} className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px]">{c}</span>)}</dd></div>
         </dl>
         {agent.error && <p className="mt-3 text-[12px] text-danger">{agent.error}</p>}
@@ -171,6 +171,7 @@ function AgentSheet({ agent, onClose }: { agent: DiscoveredAgent | null; onClose
                     <Field k="Agent wallet" v={shortHash(agent.chain.agentWallet, 6)} copy={agent.chain.agentWallet} href={explorer.address(agent.chain.agentWallet)} />
                     <Field k="Agent URI" v={agent.chain.agentURI.replace(/^https?:\/\//, "")} copy={agent.chain.agentURI} />
                     <Field k="Payment" v={agent.payment ? `x402 · ${agent.payment.price} ${agent.payment.asset}` : "—"} />
+                    <Field k="Trip ratings" v={reputationLabel(agent.chain)} />
                   </dl>
                 ) : (
                   <p className="rounded-[var(--radius-panel)] bg-surface p-4 text-[13px] leading-[1.55]">This agent is not registered on-chain in this deployment. It is served from the built-in sample catalog for preview.</p>
@@ -189,6 +190,14 @@ function AgentSheet({ agent, onClose }: { agent: DiscoveredAgent | null; onClose
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/** Ratings come from sealed trips (TripProof → ERC-8004 Reputation Registry). */
+function reputationLabel(chain: DiscoveredAgent["chain"]): string {
+  if (!chain) return "—";
+  const r = chain.reputation;
+  if (r && r.count > 0) return `★ ${r.stars.toFixed(1)} · ${r.count} sealed trip${r.count > 1 ? "s" : ""}`;
+  return chain.feedbackClients ? `${chain.feedbackClients} reviewers` : "No ratings yet";
 }
 
 function Field({ k, v, copy, href }: { k: string; v: string; copy?: string; href?: string }) {

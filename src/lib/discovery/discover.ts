@@ -84,6 +84,7 @@ async function resolveRegistered(slug: string, agentId: bigint): Promise<Discove
       .readContract({ address: REPUTATION_REGISTRY, abi: reputationRegistryAbi, functionName: "getClients", args: [agentId] })
       .then((c) => c.length)
       .catch(() => 0);
+    const reputation = await readTripReputation(agentId);
 
     base.chain = {
       agentId: agentId.toString(),
@@ -92,6 +93,7 @@ async function resolveRegistered(slug: string, agentId: bigint): Promise<Discove
       agentWallet: getAddress(agentWallet),
       agentURI,
       feedbackClients,
+      reputation,
     };
 
     // Registration file (untrusted data; schema-validated).
@@ -123,5 +125,24 @@ async function resolveRegistered(slug: string, agentId: bigint): Promise<Discove
     };
   } catch (error) {
     return { ...base, error: error instanceof Error ? error.message.slice(0, 200) : "Unknown error" };
+  }
+}
+
+/** Average star rating from trips sealed through our TripProof contract (stars = value / 20). */
+async function readTripReputation(agentId: bigint): Promise<{ count: number; stars: number } | null> {
+  const proof = serverConfig().tripProof;
+  if (!proof) return null;
+  try {
+    const [, , values, decimals] = await publicClient().readContract({
+      address: REPUTATION_REGISTRY,
+      abi: reputationRegistryAbi,
+      functionName: "readAllFeedback",
+      args: [agentId, [proof], "trip", "tatilasistani", false],
+    });
+    if (values.length === 0) return { count: 0, stars: 0 };
+    const total = values.reduce((sum, v, i) => sum + Number(v) / 10 ** decimals[i], 0);
+    return { count: values.length, stars: Math.round((total / values.length / 20) * 10) / 10 };
+  } catch {
+    return null;
   }
 }

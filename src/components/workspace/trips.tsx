@@ -10,6 +10,7 @@ import { ArrowRight, ArrowUpRight, Download, Map, Trash2 } from "@/components/ui
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PageHeader, Panel } from "@/components/workspace/app-shell";
+import { SealCard } from "@/components/workspace/seal-card";
 import { download, shortHash } from "@/lib/client/ndjson";
 import { useHydrated, useWorkspace, workspace } from "@/lib/client/local-store";
 import { explorer } from "@/lib/monad/constants";
@@ -39,6 +40,7 @@ export function TripsList() {
                   <div className="flex flex-wrap gap-1.5">
                     <Badge tone="sample">Not booked</Badge>
                     {t.payments.length > 0 && <Badge tone="success">{t.payments.length} on-chain receipt{t.payments.length > 1 ? "s" : ""}</Badge>}
+                    {t.proof && <Badge tone="violet">Sealed on Monad</Badge>}
                   </div>
                   <h2 className="mt-4 text-[19px] font-semibold tracking-[-0.015em]">{t.title}</h2>
                   <p className="mt-1 text-[13px] text-muted">{t.nights} nights · {t.guests} guests · {new Date(t.createdAt).toLocaleDateString()}</p>
@@ -119,10 +121,11 @@ export function TripDetail() {
           <div className="absolute bottom-5 left-5 flex flex-wrap gap-2 md:bottom-6 md:left-7">
             <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-paper backdrop-blur-md">Sample · Not booked</span>
             {trip.payments.length > 0 && <span className="rounded-full bg-lime px-2.5 py-1 text-[12px] font-semibold">{trip.payments.length} verified receipt{trip.payments.length > 1 ? "s" : ""}</span>}
+            {trip.proof && <span className="rounded-full bg-[#6e54ff] px-2.5 py-1 text-[12px] font-semibold text-paper">Sealed on Monad</span>}
           </div>
         </div>
       </div>
-      <div className="grid gap-6 px-4 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <div className="space-y-6">
           <Panel className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
             {[
@@ -193,7 +196,9 @@ export function TripDetail() {
           </Panel>
         </div>
 
-        <aside className="xl:sticky xl:top-6 xl:self-start">
+        <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
+          <SealCard trip={trip} />
+          <div>
           <div className="overflow-hidden rounded-[var(--radius-card)] bg-ink text-paper">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <span className="font-mono text-[12px] text-white/75">trip.md</span>
@@ -205,6 +210,7 @@ export function TripDetail() {
             <pre className="max-h-[70dvh] overflow-auto p-5 font-mono text-[12px] leading-[1.7] text-white/80"><MarkdownPreview source={md} /></pre>
           </div>
           <p className="mt-3 text-[12px] leading-[1.5] text-muted">Wallet addresses and transaction hashes are public, correlatable identifiers. Include them only if you want to.</p>
+          </div>
         </aside>
       </div>
     </>

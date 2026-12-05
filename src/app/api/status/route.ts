@@ -40,7 +40,7 @@ export async function GET() {
     {
       chain,
       balances,
-      addresses: { buyer, provider: config.payTo ?? null },
+      addresses: { buyer, provider: config.payTo ?? null, tripProof: config.tripProof ?? null },
       readiness: liveReadiness(config),
       durableStore: storeIsDurable(),
       access: liveAccess(session),

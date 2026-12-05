@@ -107,6 +107,10 @@ export const workspace = {
     const s = getSnapshot();
     commit({ ...s, trips: [trip, ...s.trips.filter((t) => t.id !== trip.id)].slice(0, 50) });
   },
+  updateTrip(id: string, patch: Partial<Trip>) {
+    const s = getSnapshot();
+    commit({ ...s, trips: s.trips.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
+  },
   deleteTrip(id: string) {
     const s = getSnapshot();
     commit({ ...s, trips: s.trips.filter((t) => t.id !== id) });
