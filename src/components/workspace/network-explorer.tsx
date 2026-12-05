@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, BedDouble, CarFront, Check, Copy, RefreshCw, Sailboat, X } from "@/components/ui/icons";
@@ -11,6 +12,7 @@ import { shortHash } from "@/lib/client/ndjson";
 import { cn } from "@/lib/cn";
 import { explorer } from "@/lib/monad/constants";
 
+const AGENT_TILES = new Set(["azure-bay-hotels", "bluewater-boat", "coastal-transfers"]);
 const ICONS = { accommodation: BedDouble, activity: Sailboat, transfer: CarFront } as const;
 const FILTERS = ["all", "accommodation", "activity", "transfer"] as const;
 
@@ -104,11 +106,15 @@ function AgentCard({ agent, onOpen }: { agent: DiscoveredAgent; onOpen: () => vo
   const Icon = ICONS[agent.category];
   return (
     <li>
-      <button onClick={onOpen} className="group flex h-full w-full flex-col rounded-[var(--radius-card)] border border-line bg-paper p-5 text-left transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-[var(--shadow-lift)]">
+      <button onClick={onOpen} className="group flex h-full w-full flex-col rounded-[24px] border border-line/80 bg-paper p-6 text-left shadow-[0_1px_2px_rgb(16_16_16/0.04),0_18px_40px_-30px_rgb(16_16_16/0.22)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-violet/40 hover:shadow-[0_24px_50px_-28px_rgb(109_79_216/0.4)]">
         <div className="flex w-full items-start justify-between gap-3">
-          <span className="flex size-11 items-center justify-center rounded-[12px] bg-surface transition-colors group-hover:bg-violet/15 group-hover:text-violet-deep">
-            <Icon className="size-5" aria-hidden />
-          </span>
+          {AGENT_TILES.has(agent.slug) ? (
+            <Image src={`/brand/agent-${agent.slug}.svg`} alt="" width={48} height={48} className="size-12 rounded-[14px] shadow-[0_8px_20px_-10px_rgb(16_16_16/0.4)] transition-transform duration-300 group-hover:scale-105" />
+          ) : (
+            <span className="flex size-12 items-center justify-center rounded-[14px] bg-surface transition-colors group-hover:bg-violet/15 group-hover:text-violet-deep">
+              <Icon className="size-5" aria-hidden />
+            </span>
+          )}
           <StatusBadge agent={agent} />
         </div>
         <p className="mt-6 text-[12px] font-medium capitalize text-muted">{agent.category}</p>

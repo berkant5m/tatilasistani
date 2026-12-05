@@ -227,3 +227,28 @@
   background-color: var(--ink);
   box-shadow: 0 10px 30px -18px rgb(16 16 16 / 0.5);
 }
+
+/* Agent composer: gradient ring, animated while the agent works */
+@property --ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.composer-ring {
+  border-radius: 26px;
+  padding: 1px;
+  background: linear-gradient(180deg, rgb(167 139 250 / 0.45), var(--border) 55%);
+  box-shadow: 0 24px 60px -40px rgb(109 79 216 / 0.45);
+  transition: box-shadow 0.5s ease;
+}
+.composer-ring[data-running="true"] {
+  background: conic-gradient(from var(--ring-angle), var(--violet), var(--lime), var(--violet-deep), var(--violet));
+  box-shadow: 0 0 0 4px rgb(167 139 250 / 0.12), 0 30px 70px -36px rgb(109 79 216 / 0.7);
+  animation: ring-spin 2.6s linear infinite;
+}
+@keyframes ring-spin {
+  to { --ring-angle: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-ring[data-running="true"] { animation: none; }
+}

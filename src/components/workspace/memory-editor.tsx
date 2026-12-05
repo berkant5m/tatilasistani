@@ -7,6 +7,7 @@ import { PageHeader, Panel } from "@/components/workspace/app-shell";
 import { download } from "@/lib/client/ndjson";
 import { useHydrated, useWorkspace, workspace } from "@/lib/client/local-store";
 import { cn } from "@/lib/cn";
+import { MarkdownPreview } from "@/components/ui/markdown-preview";
 import {
   DEFAULT_PROFILE, PACES, TRAVEL_STYLES, fromTravelerMarkdown, toTravelerMarkdown, travelerProfileSchema, type TravelerProfile,
 } from "@/lib/memory/traveler";
@@ -136,13 +137,16 @@ function Editor({ saved }: { saved: TravelerProfile }) {
         </div>
 
         <aside className="xl:sticky xl:top-6 xl:self-start">
-          <div className="overflow-hidden rounded-[var(--radius-card)] bg-ink text-paper">
+          <div className="overflow-hidden rounded-[24px] bg-ink text-paper shadow-[0_30px_60px_-36px_rgb(16_16_16/0.6)]">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-              <span className="font-mono text-[12px] text-white/75">traveler.md</span>
+              <span className="flex items-center gap-2 font-mono text-[12px] text-white/75">
+                <span className="flex gap-1.5" aria-hidden><span className="size-2.5 rounded-full bg-white/15" /><span className="size-2.5 rounded-full bg-white/15" /><span className="size-2.5 rounded-full bg-white/15" /></span>
+                traveler.md
+              </span>
               <span className="text-[11px] text-white/45">{dirty ? "Unsaved preview" : "Saved"}</span>
             </div>
-            <pre className="max-h-[70dvh] overflow-auto p-5 font-mono text-[12px] leading-[1.75] whitespace-pre-wrap text-white/80">
-              <code>{markdown ?? "Fix the highlighted fields to preview."}</code>
+            <pre className="max-h-[70dvh] overflow-auto p-5 font-mono text-[12px] leading-[1.75] text-white/80">
+              {markdown ? <MarkdownPreview source={markdown} /> : <code>Fix the highlighted fields to preview.</code>}
             </pre>
           </div>
           <p className="mt-3 text-[12px] leading-[1.5] text-muted">

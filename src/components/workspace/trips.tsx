@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import tripCover from "../../../public/images/hero.jpg";
+import { MarkdownPreview } from "@/components/ui/markdown-preview";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Download, Map, Trash2 } from "@/components/ui/icons";
@@ -28,7 +31,11 @@ export function TripsList() {
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {trips.map((t) => (
               <li key={t.id}>
-                <Link href={`/app/trips/${t.id}`} className="group block h-full rounded-[var(--radius-card)] border border-line bg-paper p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+                <Link href={`/app/trips/${t.id}`} className="group block h-full overflow-hidden rounded-[24px] border border-line/80 bg-paper shadow-[0_1px_2px_rgb(16_16_16/0.04),0_18px_40px_-30px_rgb(16_16_16/0.22)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgb(16_16_16/0.35)]">
+                  <div className="relative h-36 overflow-hidden">
+                    <Image src={tripCover} alt="" fill placeholder="blur" sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                  </div>
+                  <div className="p-5">
                   <div className="flex flex-wrap gap-1.5">
                     <Badge tone="sample">Not booked</Badge>
                     {t.payments.length > 0 && <Badge tone="success">{t.payments.length} on-chain receipt{t.payments.length > 1 ? "s" : ""}</Badge>}
@@ -38,6 +45,7 @@ export function TripsList() {
                   <div className="mt-6 flex items-end justify-between">
                     <p className="text-[20px] font-semibold tabular">{formatEur(t.totalMinor)}</p>
                     <ArrowRight className="size-5 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden />
+                  </div>
                   </div>
                 </Link>
               </li>
@@ -104,6 +112,16 @@ export function TripDetail() {
           </>
         }
       />
+      <div className="px-4 pt-6 md:px-8 md:pt-8">
+        <div className="relative h-[200px] overflow-hidden rounded-[24px] md:h-[260px]">
+          <Image src={tripCover} alt="" fill priority placeholder="blur" sizes="(min-width: 1024px) 1100px, 100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" aria-hidden />
+          <div className="absolute bottom-5 left-5 flex flex-wrap gap-2 md:bottom-6 md:left-7">
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-paper backdrop-blur-md">Sample · Not booked</span>
+            {trip.payments.length > 0 && <span className="rounded-full bg-lime px-2.5 py-1 text-[12px] font-semibold">{trip.payments.length} verified receipt{trip.payments.length > 1 ? "s" : ""}</span>}
+          </div>
+        </div>
+      </div>
       <div className="grid gap-6 px-4 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <div className="space-y-6">
           <Panel className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
@@ -184,7 +202,7 @@ export function TripDetail() {
                 Include receipts
               </label>
             </div>
-            <pre className="max-h-[70dvh] overflow-auto p-5 font-mono text-[12px] leading-[1.7] whitespace-pre-wrap text-white/80"><code>{md}</code></pre>
+            <pre className="max-h-[70dvh] overflow-auto p-5 font-mono text-[12px] leading-[1.7] text-white/80"><MarkdownPreview source={md} /></pre>
           </div>
           <p className="mt-3 text-[12px] leading-[1.5] text-muted">Wallet addresses and transaction hashes are public, correlatable identifiers. Include them only if you want to.</p>
         </aside>

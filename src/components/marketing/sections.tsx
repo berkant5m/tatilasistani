@@ -2,6 +2,7 @@ import { ArrowUpRight, ArrowsClockwise, Fingerprint, FileText, Lock, Receipt, Se
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 import { MonadLogo, MonadMark } from "@/components/brand/monad-logo";
+import { MarkdownPreview } from "@/components/ui/markdown-preview";
 import { ProductLoop } from "./product-loop";
 import { DEFAULT_PROFILE, toTravelerMarkdown } from "@/lib/memory/traveler";
 import { explorer, IDENTITY_REGISTRY } from "@/lib/monad/constants";
@@ -49,37 +50,7 @@ const MEMORY_POINTS = [
   { icon: ShieldCheck, title: "Never on-chain", body: "Providers only see minimal quote parameters." },
 ];
 
-/** Minimal YAML highlighter for the front matter preview. */
-function YamlLine({ line }: { line: string }) {
-  if (line.trim() === "---") return <span className="text-white/30">---</span>;
-  const kv = /^(\s*)([\w-]+)(:)(.*)$/.exec(line);
-  if (kv) {
-    const [, indent, key, colon, rest] = kv;
-    const value = rest.trim();
-    return (
-      <>
-        {indent}
-        <span className="text-violet">{key}</span>
-        <span className="text-white/40">{colon}</span>
-        {value && <span className={/^\d/.test(value) ? " text-lime" : " text-white/85"}> {value}</span>}
-      </>
-    );
-  }
-  const item = /^(\s*)(- )(.*)$/.exec(line);
-  if (item) {
-    return (
-      <>
-        {item[1]}
-        <span className="text-white/35">{item[2]}</span>
-        <span className="text-white/85">{item[3]}</span>
-      </>
-    );
-  }
-  return <span className="text-white/60">{line}</span>;
-}
-
 export function MemorySection() {
-  const lines = toTravelerMarkdown(DEFAULT_PROFILE).trimEnd().split("\n");
   return (
     <section id="memory" className="scroll-mt-24 bg-canvas py-24 md:py-32">
       <div className="container-page">
@@ -141,16 +112,7 @@ export function MemorySection() {
 
               <div className="relative bg-ink">
                 <pre className="max-h-[440px] overflow-hidden p-6 font-mono text-[12.5px] leading-[1.75] [mask-image:linear-gradient(to_bottom,black_75%,transparent)] md:p-8">
-                  <code>
-                    {lines.map((line, i) => (
-                      <span key={i} className="flex gap-4">
-                        <span className="w-5 shrink-0 select-none text-right text-white/20">{i + 1}</span>
-                        <span className="whitespace-pre">
-                          <YamlLine line={line} />
-                        </span>
-                      </span>
-                    ))}
-                  </code>
+                  <MarkdownPreview source={toTravelerMarkdown(DEFAULT_PROFILE)} />
                 </pre>
               </div>
             </div>

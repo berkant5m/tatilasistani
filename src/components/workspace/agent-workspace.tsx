@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -8,6 +9,8 @@ import {
   RotateCcw, Sailboat, ShieldCheck, Sparkles, X,
 } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
+import { MonadLogo } from "@/components/brand/monad-logo";
+import tripCover from "../../../public/images/hero.jpg";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Panel } from "@/components/workspace/app-shell";
 import { OperatorUnlock } from "@/components/workspace/operator-unlock";
@@ -27,6 +30,8 @@ const EXAMPLES = [
 ];
 
 const CATEGORY_ICON = { accommodation: BedDouble, activity: Sailboat, transfer: CarFront } as const;
+/** Agents that ship a brand tile in /public/brand. */
+const AGENT_TILES = new Set(["azure-bay-hotels", "bluewater-boat", "coastal-transfers"]);
 
 export function AgentWorkspace() {
   const run = useAgentRun();
@@ -75,11 +80,12 @@ function Composer({ request, setRequest, busy, phase, onRun, onReset }: { reques
   const ref = useRef<HTMLTextAreaElement>(null);
 
   return (
-    <Panel className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5 md:px-6">
+    <div className="composer-ring" data-running={busy}>
+    <section className="overflow-hidden rounded-[25px] bg-paper">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5 md:px-7">
         <div className="flex items-center gap-2 text-[13px]">
           <FileText className="size-4 text-muted" aria-hidden />
-          <span className="text-muted">Memory:</span>
+          <span className="hidden text-muted sm:inline">Memory:</span>
           {hydrated ? (
             <span className="font-medium">
               {profile.travel_style} · {profile.travelers} travelers · €{profile.budget_range.min}–€{profile.budget_range.max}
@@ -92,13 +98,13 @@ function Composer({ request, setRequest, busy, phase, onRun, onReset }: { reques
         <Badge tone="sample">Scripted planner · no LLM</Badge>
       </div>
       <form
-        className="p-5 md:p-6"
+        className="p-5 md:p-7"
         onSubmit={(e) => {
           e.preventDefault();
           if (!busy && request.trim().length >= 8) onRun();
         }}
       >
-        <label htmlFor="request" className="text-[20px] font-semibold tracking-[-0.02em] md:text-[24px]">
+        <label htmlFor="request" className="block text-[24px] font-semibold tracking-[-0.03em] md:text-[32px]">
           Where to next?
         </label>
         <textarea
@@ -112,7 +118,7 @@ function Composer({ request, setRequest, busy, phase, onRun, onReset }: { reques
           rows={3}
           maxLength={600}
           disabled={busy}
-          className="mt-3 w-full resize-none rounded-[var(--radius-panel)] border border-line bg-canvas p-4 text-[16px] leading-[1.55] outline-none transition-colors placeholder:text-muted focus:border-ink focus:bg-paper disabled:opacity-60"
+          className="mt-3 w-full resize-none bg-transparent text-[17px] leading-[1.6] text-ink/90 outline-none placeholder:text-muted disabled:opacity-60 md:text-[19px]"
           placeholder="Describe your trip…"
         />
         <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -147,7 +153,8 @@ function Composer({ request, setRequest, busy, phase, onRun, onReset }: { reques
           </div>
         </div>
       </form>
-    </Panel>
+    </section>
+    </div>
   );
 }
 
@@ -164,7 +171,13 @@ const STEPS: Array<{ id: StepId; label: string }> = [
 
 function Steps({ state }: { state: RunState }) {
   return (
-    <Panel className="p-5 md:p-6">
+    <Panel className="relative overflow-hidden p-5 md:p-6">
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-surface" aria-hidden>
+        <div
+          className="h-full bg-gradient-to-r from-violet via-violet-deep to-lime transition-[width] duration-700 ease-out"
+          style={{ width: `${(STEPS.filter((st) => ["done", "skipped"].includes(state.steps[st.id]?.status ?? "")).length / STEPS.length) * 100}%` }}
+        />
+      </div>
       <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
         {STEPS.map((step, i) => {
           const s = state.steps[step.id];
@@ -175,7 +188,7 @@ function Steps({ state }: { state: RunState }) {
                 className={cn(
                   "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold transition-colors",
                   status === "done" && "border-ink bg-ink text-paper",
-                  status === "active" && "border-violet-deep bg-violet/15 text-violet-deep",
+                  status === "active" && "border-violet-deep bg-violet/15 text-violet-deep shadow-[0_0_0_4px_rgb(167_139_250/0.16)]",
                   status === "error" && "border-danger bg-danger/10 text-danger",
                   status === "skipped" && "border-line bg-surface text-muted",
                   !status && "border-line text-muted",
@@ -230,9 +243,13 @@ function OfferRow({ s, state }: { s: SelectedOffer; state: RunState }) {
   return (
     <li className="grid gap-4 px-5 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-6">
       <div className="flex min-w-0 gap-3.5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-surface">
-          <Icon className="size-5" aria-hidden />
-        </span>
+        {AGENT_TILES.has(s.agentSlug) ? (
+          <Image src={`/brand/agent-${s.agentSlug}.svg`} alt="" width={44} height={44} className="size-11 shrink-0 rounded-[14px] shadow-[0_6px_16px_-8px_rgb(16_16_16/0.35)]" />
+        ) : (
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-surface">
+            <Icon className="size-5" aria-hidden />
+          </span>
+        )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[15px] font-semibold">{s.offer.title}</p>
@@ -269,15 +286,19 @@ function Approval({ state, onApprove, onSkip, onUnlocked }: { state: RunState; o
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-      <Panel className="overflow-hidden border-ink">
-        <div className="bg-ink px-5 py-5 text-paper md:px-6">
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/60">
-            <ShieldCheck className="size-4" aria-hidden /> Approval required
+      <Panel className="overflow-hidden border-ink/90">
+        <div className="relative overflow-hidden bg-ink px-5 py-6 text-paper md:px-7">
+          <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-violet-deep/45 blur-3xl" aria-hidden />
+          <div className="relative flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-[13px] font-medium text-white/70">
+              <ShieldCheck className="size-4" aria-hidden /> Approval required
+            </span>
+            <MonadLogo tone="light" className="h-4" />
           </div>
-          <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.02em]">
+          <h2 className="relative mt-4 text-[24px] font-semibold tracking-[-0.025em]">
             {payable.length ? `Pay ${formatUsdc(total)} for ${payable.length} firm quote${payable.length > 1 ? "s" : ""}?` : "Live quotes unavailable"}
           </h2>
-          <p className="mt-1.5 max-w-[620px] text-[14px] leading-[1.55] text-white/65">
+          <p className="relative mt-1.5 max-w-[620px] text-[14px] leading-[1.55] text-white/65">
             Providers answered with HTTP 402. This service-access budget is separate from your travel budget and is spent in
             test USDC on Monad Testnet. No booking is made.
           </p>
@@ -403,31 +424,39 @@ function TripSummary({ state }: { state: RunState }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
       <Panel className="overflow-hidden">
-        <div className="grid gap-6 border-b border-line p-5 md:grid-cols-[1fr_auto] md:p-6">
-          <div>
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="sample">Sample · Not booked</Badge>
-              {trip.payments.length > 0 && <Badge tone="success">{trip.payments.length} verified receipt{trip.payments.length > 1 ? "s" : ""}</Badge>}
-            </div>
-            <h2 className="mt-3 text-[26px] font-semibold tracking-[-0.025em]">{trip.title}</h2>
-            <p className="mt-1 text-[14px] text-muted">{trip.nights} nights · {trip.guests} guests · {trip.items.length} services</p>
-          </div>
-          <div className="grid grid-cols-2 gap-6 md:text-right">
+        <div className="relative h-[240px] md:h-[280px]">
+          <Image src={tripCover} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 860px, 100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-5 text-paper md:p-7">
             <div>
-              <p className="text-[12px] text-muted">Estimated total</p>
-              <p className="text-[22px] font-semibold tabular">{formatEur(trip.totalMinor)}</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold backdrop-blur-md">Sample · Not booked</span>
+                {trip.payments.length > 0 && (
+                  <span className="rounded-full bg-lime px-2.5 py-1 text-[12px] font-semibold text-ink">
+                    {trip.payments.length} verified receipt{trip.payments.length > 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-3 text-[30px] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[38px]">{trip.title}</h2>
+              <p className="mt-1.5 text-[14px] text-white/75">{trip.nights} nights · {trip.guests} guests · {trip.items.length} services</p>
             </div>
-            <div>
-              <p className="text-[12px] text-muted">Budget left</p>
-              <p className={cn("text-[22px] font-semibold tabular", remaining < 0 && "text-danger")}>{formatEur(remaining)}</p>
+            <div className="flex gap-6 text-right">
+              <div>
+                <p className="text-[12px] text-white/65">Estimated total</p>
+                <p className="text-[24px] font-semibold tabular">{formatEur(trip.totalMinor)}</p>
+              </div>
+              <div>
+                <p className="text-[12px] text-white/65">Budget left</p>
+                <p className={cn("text-[24px] font-semibold tabular", remaining < 0 ? "text-coral" : "text-lime")}>{formatEur(remaining)}</p>
+              </div>
             </div>
           </div>
         </div>
         <ol className="grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-3">
           {trip.itinerary.map((d) => (
             <li key={d.day} className="bg-paper p-5">
-              <p className="text-[12px] font-semibold text-muted">Day {d.day}</p>
-              <p className="mt-1 text-[15px] font-semibold">{d.title}</p>
+              <p className="inline-flex rounded-full bg-violet/12 px-2 py-0.5 text-[11px] font-semibold text-violet-deep">Day {d.day}</p>
+              <p className="mt-2 text-[15px] font-semibold">{d.title}</p>
               <ul className="mt-2 space-y-1 text-[13px] leading-[1.5] text-ink/75">
                 {d.items.map((item) => <li key={item}>{item}</li>)}
               </ul>
@@ -470,11 +499,11 @@ function Trace({ state, onCancel }: { state: RunState; onCancel?: () => void }) 
           {state.trace.length === 0 ? (
             <p className="flex items-center gap-2 text-[13px] text-muted"><CircleDashed className="size-4 animate-spin" aria-hidden /> Starting…</p>
           ) : (
-            <ol className="space-y-3">
+            <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[3px] before:top-2 before:w-px before:bg-line">
               <AnimatePresence initial={false}>
                 {state.trace.map((t) => (
                   <motion.li key={t.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="flex gap-3 text-[13px] leading-[1.45]">
-                    <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", tone[t.tone])} aria-hidden />
+                    <span className={cn("relative mt-1.5 size-[7px] shrink-0 rounded-full ring-4 ring-paper", tone[t.tone])} aria-hidden />
                     <span className="min-w-0 break-words text-ink/85">{t.text}</span>
                   </motion.li>
                 ))}
