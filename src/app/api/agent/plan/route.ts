@@ -1,5 +1,6 @@
 import { x402Client, x402HTTPClient } from "@x402/core/client";
 import { z } from "zod";
+import { serverConfig } from "@/lib/config/server";
 import { parseIntent } from "@/lib/agent/intent";
 import { selectOffers, type Candidate } from "@/lib/agent/select";
 import type { SelectedOffer } from "@/lib/agent/events";
@@ -112,7 +113,7 @@ export async function POST(req: Request) {
 
     // 4. Hand over to the user for explicit approval.
     const access = liveAccess(session);
-    emit(access.allowed ? { type: "live", allowed: true, mode: access.mode } : { type: "live", allowed: false, reason: access.reason });
+    emit(access.allowed ? { type: "live", allowed: true, mode: access.mode } : { type: "live", allowed: false, reason: access.reason, demoCode: serverConfig().demoCode });
     emit({ type: "step", step: "approval", status: "active" });
   });
 }

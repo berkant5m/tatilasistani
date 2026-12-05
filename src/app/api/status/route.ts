@@ -45,6 +45,8 @@ export async function GET() {
       durableStore: storeIsDurable(),
       access: liveAccess(session),
       operator: session?.operator ?? false,
+      /** Public by design: visitors copy it from Settings to try live mode. */
+      demoCode: config.demoCode ?? null,
       agentIds: Object.fromEntries(Object.entries(config.agentIds).map(([k, v]) => [k, v.toString()])),
     },
     { headers: noStore },

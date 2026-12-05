@@ -1,6 +1,7 @@
 /**
  * Drives the golden flow in a real browser (local Chrome) and screenshots each
- * stage. Pays only if LIVE=1 and the session can spend (operator code via OPERATOR_SECRET).
+ * stage. Pays only if LIVE=1 (operator code via OPERATOR_SECRET) or DEMO=1 (copies the
+ * public demo code from Settings, like a visitor would).
  *   npx tsx --env-file=.env.local scripts/demo-flow.ts [baseUrl]
  */
 import { chromium } from "@playwright/test";
@@ -16,7 +17,15 @@ const width = Number(process.env.WIDTH ?? 1440);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-  if (process.env.LIVE === "1") {
+  const live = process.env.LIVE === "1" || process.env.DEMO === "1";
+  if (process.env.DEMO === "1") {
+    await page.goto(`${base}/app/settings`, { waitUntil: "networkidle" });
+    const label = await page.getByRole("button", { name: /Copy demo code/ }).getAttribute("aria-label");
+    await page.getByPlaceholder("Paste access code").fill(label!.replace("Copy demo code ", ""));
+    await page.getByRole("button", { name: "Unlock live mode" }).click();
+    await page.getByText("Live · demo").waitFor({ timeout: 20_000 });
+    console.log("demo unlock: ok");
+  } else if (process.env.LIVE === "1") {
     const res = await page.request.post(`${base}/api/operator`, { data: { secret: process.env.OPERATOR_SECRET } });
     console.log("operator unlock:", res.status());
   }
@@ -33,7 +42,7 @@ const width = Number(process.env.WIDTH ?? 1440);
   await page.screenshot({ path: `${out}/flow-1-review-${width}.png`, fullPage: true });
   console.log("review reached");
 
-  if (process.env.LIVE === "1") {
+  if (live) {
     await page.getByRole("button", { name: /Approve and pay/ }).click();
   } else {
     await page.getByRole("button", { name: /Continue (without paying|with indicative)/ }).first().click();
@@ -46,7 +55,7 @@ const width = Number(process.env.WIDTH ?? 1440);
   // Open the trip and, on live runs, seal it on Monad.
   await page.getByRole("link", { name: /Open trip/ }).click();
   await page.getByText(/Seal this trip on Monad|Sealed on Monad/).first().waitFor({ timeout: 30_000 });
-  if (process.env.LIVE === "1") {
+  if (live) {
     await page.getByRole("button", { name: /Seal on Monad/ }).click();
     await page.getByRole("heading", { name: "Sealed on Monad" }).waitFor({ timeout: 90_000 });
     console.log("trip sealed:", await page.getByRole("link", { name: /View on MonadVision/ }).getAttribute("href"));

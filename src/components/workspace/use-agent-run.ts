@@ -33,7 +33,7 @@ export interface RunState {
   selected: SelectedOffer[];
   indicativeTotalMinor: number;
   withinBudget: boolean;
-  live: { allowed: boolean; mode?: "operator" | "public"; reason?: string } | null;
+  live: { allowed: boolean; mode?: "operator" | "demo" | "public"; reason?: string; demoCode?: string } | null;
   permission: PermissionView | null;
   payments: Record<string, ProviderPayment>;
   quotes: Record<string, { quote: Quote; txHash: string; blockNumber: string; amountAtomic: string }>;
@@ -123,7 +123,7 @@ function applyEvent(s: RunState, e: AgentEvent): RunState {
         trace: trace(s, `${e.selected.filter((x) => x.challenge).length} quote endpoints answered HTTP 402`, "chain"),
       };
     case "live":
-      return { ...s, live: { allowed: e.allowed, mode: e.mode, reason: e.reason }, phase: s.phase === "planning" ? "review" : s.phase };
+      return { ...s, live: { allowed: e.allowed, mode: e.mode, reason: e.reason, demoCode: e.demoCode ?? s.live?.demoCode }, phase: s.phase === "planning" ? "review" : s.phase };
     case "permission":
       return { ...s, permission: e.permission };
     case "quote":

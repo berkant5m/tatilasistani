@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { clientKey, rateLimit } from "@/lib/http/rate-limit";
 import { signPermission } from "@/lib/payments/permission-token";
 import { z } from "zod";
 import { serverConfig } from "@/lib/config/server";
@@ -41,6 +42,10 @@ export async function POST(req: Request) {
 
   const access = liveAccess(session);
   if (!access.allowed) return jsonError(403, `live_${access.reason}`, "Live payments are not available for this session.");
+  // Demo visitors share the test wallet: a few live runs per browser and per network per hour.
+  if (access.mode === "demo" && (!rateLimit(`demo:${clientKey(req)}`, 6, 3_600_000) || !rateLimit(`demo-s:${session.id}`, 4, 3_600_000))) {
+    return jsonError(429, "demo_limit", "Demo limit reached for now. Please try again later.");
+  }
 
   // Only quote endpoints of agents currently resolved from the registry may be approved.
   const { agents } = await discoverAgents();

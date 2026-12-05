@@ -30,6 +30,7 @@ const schema = z.object({
   PUBLIC_LIVE_PAYMENTS: optionalString,
   AGENT_METADATA_ORIGIN: optionalString,
   TRIP_PROOF_ADDRESS: optionalString,
+  DEMO_ACCESS_CODE: optionalString,
 });
 
 export type ProviderAgentIds = Readonly<Record<string, bigint>>;
@@ -88,6 +89,8 @@ function loadConfig() {
     tripProof: tripProof as Address | undefined,
     sessionSecret: env.SESSION_SECRET,
     operatorSecret: env.OPERATOR_SECRET,
+    /** Public demo code shown in Settings: unlocks rate-limited live runs for visitors. */
+    demoCode: env.DEMO_ACCESS_CODE && env.DEMO_ACCESS_CODE.length >= 6 ? env.DEMO_ACCESS_CODE : undefined,
     redis:
       env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
         ? { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN }

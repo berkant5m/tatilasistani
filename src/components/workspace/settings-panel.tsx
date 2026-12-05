@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Minus, RefreshCw } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Panel } from "@/components/workspace/app-shell";
-import { OperatorUnlock } from "@/components/workspace/operator-unlock";
+import { DemoCode, OperatorUnlock } from "@/components/workspace/operator-unlock";
 import { shortHash } from "@/lib/client/ndjson";
 import { workspace } from "@/lib/client/local-store";
 import { explorer, IDENTITY_REGISTRY, TEST_USDC } from "@/lib/monad/constants";
@@ -18,6 +18,7 @@ interface Status {
   durableStore: boolean;
   access: { allowed: boolean; mode?: string; reason?: string; missing?: string[] };
   operator: boolean;
+  demoCode: string | null;
   agentIds: Record<string, string>;
 }
 
@@ -78,18 +79,26 @@ export function SettingsPanel() {
                 <KV k="Agent balance" v={status.balances.buyerUsdc !== undefined ? `${status.balances.buyerUsdc} test USDC` : "—"} />
                 <KV k="Per-call limit" v="0.01 test USDC" />
                 <KV k="Per-approval cap" v="up to 0.03 test USDC · expires after 10 min" />
-                <KV k="Spend state" v={status.durableStore ? "Durable store" : "In-memory (operator-only live mode)"} />
+                <KV k="Spend state" v={status.durableStore ? "Durable store" : "In-memory"} />
               </dl>
               <div className="mt-5 rounded-[var(--radius-panel)] bg-surface p-4 text-[13px] leading-[1.55]">
                 Revoking an approval stops any further signing immediately. It cannot reverse a payment that was already settled on-chain.
               </div>
               {status.access.reason === "locked" && (
-                <div className="mt-5">
-                  <p className="mb-2 text-[13px] font-semibold">Operator access</p>
-                  <OperatorUnlock onUnlocked={load} />
+                <div className="mt-5 rounded-[var(--radius-panel)] border border-violet/40 bg-[linear-gradient(140deg,rgb(167_139_250/0.12),transparent_60%)] p-4">
+                  <p className="text-[14px] font-semibold">Try it live</p>
+                  {status.demoCode ? (
+                    <>
+                      <p className="mt-1 text-[13px] leading-[1.55] text-muted">Copy the demo code and paste it below. You can run a few real test payments and seal a trip on Monad Testnet.</p>
+                      <div className="mt-3"><DemoCode code={status.demoCode} /></div>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-[13px] text-muted">Enter your access code to unlock live payments.</p>
+                  )}
+                  <div className="mt-4"><OperatorUnlock onUnlocked={load} /></div>
                 </div>
               )}
-              {status.operator && (
+              {(status.operator || status.access.mode === "demo") && (
                 <Button variant="secondary" className="mt-5" onClick={async () => { await fetch("/api/operator", { method: "DELETE" }); void load(); }}>
                   Lock live mode
                 </Button>

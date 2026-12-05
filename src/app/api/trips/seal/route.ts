@@ -27,7 +27,9 @@ const bodySchema = z.object({
 export async function POST(req: Request) {
   if (!rateLimit(`seal:${clientKey(req)}`, 3, 60_000)) return jsonError(429, "rate_limited", "Too many seal requests.");
   const session = await readSession();
-  if (!liveAccess(session).allowed) return jsonError(403, "live_locked", "Sealing is available on live runs only.");
+  const access = liveAccess(session);
+  if (!access.allowed) return jsonError(403, "live_locked", "Unlock live mode in Settings to seal this trip.");
+  if (access.mode === "demo" && !rateLimit(`demo-seal:${clientKey(req)}`, 6, 3_600_000)) return jsonError(429, "demo_limit", "Demo limit reached for now. Please try again later.");
 
   let body: z.infer<typeof bodySchema>;
   try {

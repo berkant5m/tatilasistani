@@ -4,7 +4,7 @@ import type { Session } from "@/lib/session";
 import { storeIsDurable } from "@/lib/store";
 
 export type LiveAccess =
-  | { allowed: true; mode: "operator" | "public" }
+  | { allowed: true; mode: "operator" | "demo" | "public" }
   | { allowed: false; reason: "not_configured" | "locked"; missing?: string[] };
 
 /**
@@ -27,6 +27,7 @@ export function liveAccess(session: Session | null): LiveAccess {
   }
   if (!session) return { allowed: false, reason: "locked" };
   if (session.operator) return { allowed: true, mode: "operator" };
+  if (session.demo && serverConfig().demoCode) return { allowed: true, mode: "demo" };
   if (serverConfig().publicLivePayments && storeIsDurable()) return { allowed: true, mode: "public" };
   return { allowed: false, reason: "locked" };
 }

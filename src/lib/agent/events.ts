@@ -38,7 +38,7 @@ export type AgentEvent =
   | { type: "agents"; agents: DiscoveredAgent[]; source: "registry" | "catalog" }
   | { type: "offers"; provider: string; offers: Offer[] }
   | { type: "selection"; selected: SelectedOffer[]; indicativeTotalMinor: number; withinBudget: boolean }
-  | { type: "live"; allowed: boolean; mode?: "operator" | "public"; reason?: string }
+  | { type: "live"; allowed: boolean; mode?: "operator" | "demo" | "public"; reason?: string; demoCode?: string }
   | { type: "permission"; permission: PermissionView }
   | { type: "quote"; provider: string; quote: Quote; txHash: string; blockNumber: string }
   | PaymentEvent

@@ -10,6 +10,8 @@ import { serverConfig } from "@/lib/config/server";
 export interface Session {
   id: string;
   operator: boolean;
+  /** Unlocked with the public demo code: live, but rate-limited. */
+  demo: boolean;
   issuedAt: number;
 }
 
@@ -33,7 +35,7 @@ function decode(token: string | undefined, secret: string): Session | null {
   try {
     const s = JSON.parse(Buffer.from(payload, "base64url").toString()) as Session;
     if (typeof s.id !== "string" || Date.now() - s.issuedAt > MAX_AGE_S * 1000) return null;
-    return { id: s.id, operator: s.operator === true, issuedAt: s.issuedAt };
+    return { id: s.id, operator: s.operator === true, demo: s.demo === true, issuedAt: s.issuedAt };
   } catch {
     return null;
   }
@@ -62,25 +64,26 @@ export async function ensureSession(): Promise<Session | null> {
   if (!sessionSecret) return null;
   const existing = await readSession();
   if (existing) return existing;
-  const session: Session = { id: randomUUID(), operator: false, issuedAt: Date.now() };
+  const session: Session = { id: randomUUID(), operator: false, demo: false, issuedAt: Date.now() };
   await write(session, sessionSecret);
   return session;
 }
 
-/** Verifies the operator secret in constant time and upgrades the session. */
-export async function unlockOperator(secretAttempt: string): Promise<boolean> {
-  const { sessionSecret, operatorSecret } = serverConfig();
-  if (!sessionSecret || !operatorSecret) return false;
-  const a = Buffer.from(sign(secretAttempt, sessionSecret));
-  const b = Buffer.from(sign(operatorSecret, sessionSecret));
-  if (!timingSafeEqual(a, b)) return false;
-  const current = (await readSession()) ?? { id: randomUUID(), operator: false, issuedAt: Date.now() };
-  await write({ ...current, operator: true, issuedAt: Date.now() }, sessionSecret);
-  return true;
+/** Checks an access code in constant time (operator secret or public demo code) and upgrades the session. */
+export async function unlockAccess(codeAttempt: string): Promise<"operator" | "demo" | null> {
+  const { sessionSecret, operatorSecret, demoCode } = serverConfig();
+  if (!sessionSecret) return null;
+  const attempt = Buffer.from(sign(codeAttempt, sessionSecret));
+  const matches = (code: string | undefined) => Boolean(code) && timingSafeEqual(attempt, Buffer.from(sign(code!, sessionSecret)));
+  const mode = matches(operatorSecret) ? "operator" : matches(demoCode) ? "demo" : null;
+  if (!mode) return null;
+  const current = (await readSession()) ?? { id: randomUUID(), operator: false, demo: false, issuedAt: Date.now() };
+  await write({ ...current, operator: mode === "operator", demo: mode === "demo", issuedAt: Date.now() }, sessionSecret);
+  return mode;
 }
 
 export async function lockOperator(): Promise<void> {
   const { sessionSecret } = serverConfig();
   const current = await readSession();
-  if (sessionSecret && current) await write({ ...current, operator: false }, sessionSecret);
+  if (sessionSecret && current) await write({ ...current, operator: false, demo: false }, sessionSecret);
 }

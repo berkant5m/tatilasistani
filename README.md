@@ -102,11 +102,11 @@ Chain: Monad Testnet, `eip155:10143`. The values were verified against official 
 | HTTP 402 challenges and x402 payments in test USDC | Bookings: none are made, every trip says "Not booked" |
 | Receipt verification and trip sealing on-chain | The planner is scripted (labeled in the app), with no LLM yet |
 
-Visitors can try the whole flow in preview mode. Live payments and sealing run in operator sessions, so nobody can drain the shared test wallet.
+Anyone can run the whole flow in preview mode. To try real payments and sealing, copy the **demo code** from **Settings** and paste it to unlock live mode. Live runs are rate-limited so the shared test wallet stays available for everyone.
 
 ### Try it
 
-1. Open **[tatilasistani.com/app](https://www.tatilasistani.com/app)**.
+1. Open **[tatilasistani.com/app](https://www.tatilasistani.com/app)**. For real payments, go to **Settings**, copy the demo code and press **Unlock live mode**.
 2. Pick **Antalya getaway** and press **Run agent**.
 3. Watch it read your memory, find agents on Monad and request offers.
 4. Approve the budget, see the payments and receipts, then open your trip.
@@ -239,11 +239,11 @@ Blockchain'i **binlerce bilgisayarda aynı anda tutulan ortak bir defter** gibi 
 | HTTP 402 ve test USDC ile x402 ödemeleri | Rezervasyon yapılmaz, her gezi "Not booked" olarak işaretlenir |
 | Fiş doğrulama ve zincir üstünde gezi mühürleme | Planlayıcı kural tabanlıdır (uygulamada belirtilir), henüz LLM yok |
 
-Ziyaretçiler akışın tamamını önizleme modunda deneyebilir. Canlı ödeme ve mühürleme operatör oturumunda çalışır, böylece kimse ortak test cüzdanını boşaltamaz.
+Herkes akışın tamamını önizleme modunda deneyebilir. Gerçek ödeme ve mühürlemeyi denemek için **Settings** sayfasındaki **demo kodunu** kopyalayıp yapıştırman yeterli. Canlı denemeler sınırlıdır, böylece ortak test cüzdanı herkes için kullanılabilir kalır.
 
 ### Dene
 
-1. **[tatilasistani.com/app](https://www.tatilasistani.com/app)** adresini aç.
+1. **[tatilasistani.com/app](https://www.tatilasistani.com/app)** adresini aç. Gerçek ödeme için **Settings** sayfasında demo kodunu kopyala ve **Unlock live mode**'a bas.
 2. **Antalya getaway** örneğini seç ve **Run agent**'a bas.
 3. Asistanın hafızanı okuduğunu, Monad'da ajanları bulduğunu ve teklif istediğini izle.
 4. Bütçeyi onayla, ödemeleri ve fişleri gör, sonra gezini aç.

@@ -13,7 +13,7 @@ import { MonadLogo } from "@/components/brand/monad-logo";
 import tripCover from "../../../public/images/hero.jpg";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Panel } from "@/components/workspace/app-shell";
-import { OperatorUnlock } from "@/components/workspace/operator-unlock";
+import { DemoCode, OperatorUnlock } from "@/components/workspace/operator-unlock";
 import { useAgentRun, type PaymentStage, type RunState } from "@/components/workspace/use-agent-run";
 import type { SelectedOffer, StepId } from "@/lib/agent/events";
 import { download, shortHash } from "@/lib/client/ndjson";
@@ -333,9 +333,12 @@ function Approval({ state, onApprove, onSkip, onUnlocked }: { state: RunState; o
                     ? "Preview mode: live payments are not configured on this deployment. The 402 challenge above is real, but nothing will be paid."
                     : payable.length === 0
                       ? "These agents are not registered on-chain, so no live quote can be purchased."
-                      : "Live payments use a shared test wallet and are limited to operator sessions. Public visitors can complete the plan with indicative prices."}
+                      : state.live?.demoCode
+                        ? "Want to see real payments? Copy the demo code, paste it and unlock live mode. Or continue with indicative prices."
+                        : "Live payments use a shared test wallet and need an access code. You can complete the plan with indicative prices."}
                 </p>
               </div>
+              {reason === "locked" && payable.length > 0 && state.live?.demoCode && <DemoCode code={state.live.demoCode} />}
               {reason === "locked" && payable.length > 0 && <OperatorUnlock compact onUnlocked={onUnlocked} />}
               <Button variant="secondary" onClick={onSkip}>
                 Continue with indicative prices <ArrowRight className="size-4" aria-hidden />
