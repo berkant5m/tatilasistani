@@ -1,3 +1,4 @@
+import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { CITIES, WORLD, WORLD_DOTS_PATH } from "@/data/world-map";
 import { LogoMark } from "@/components/brand/logo";
 import { MonadMark } from "@/components/brand/monad-logo";
@@ -93,7 +94,7 @@ function Chip({ label, value }: { label: string; value: string }) {
 
 export function SignalMap() {
   return (
-    <div className="signal-map relative mx-auto w-full max-w-[1240px] select-none" aria-hidden>
+    <PauseOffscreen className="signal-map relative mx-auto w-full max-w-[1240px] select-none" aria-hidden>
       <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} className="h-auto w-full overflow-visible">
         <defs>
           <radialGradient id="sm-fade" cx="50%" cy="45%" r="62%">
@@ -137,7 +138,7 @@ export function SignalMap() {
             <g key={i}>
               <path d={d} fill="none" stroke="var(--violet)" strokeOpacity={r.hot ? 0.35 : 0.2} strokeWidth="0.16" />
               <path id={`sm-r${i}`} d={d} pathLength={100} fill="none" stroke="url(#sm-signal)" strokeWidth={r.hot ? 0.42 : 0.3} strokeLinecap="round" className="sm-pulse" style={style} />
-              <path d={d} pathLength={100} fill="none" stroke="var(--violet)" strokeWidth="1.1" strokeLinecap="round" filter="url(#sm-glow)" opacity="0.5" className="sm-pulse" style={style} />
+              <path d={d} pathLength={100} fill="none" stroke="var(--violet)" strokeWidth="1.1" strokeLinecap="round" filter="url(#sm-glow)" opacity="0.5" className="sm-pulse sm-glow-path" style={style} />
             </g>
           );
         })}
@@ -161,6 +162,6 @@ export function SignalMap() {
           </div>
         </div>
       ))}
-    </div>
+    </PauseOffscreen>
   );
 }

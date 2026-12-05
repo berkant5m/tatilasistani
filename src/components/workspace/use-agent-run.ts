@@ -174,6 +174,7 @@ export function useAgentRun() {
   const [state, dispatch] = useReducer(reducer, initial);
   const abort = useRef<AbortController | null>(null);
   const keys = useRef<Record<string, string>>({});
+  const permissionToken = useRef<string | null>(null);
   const stateRef = useRef(state);
   useLayoutEffect(() => {
     stateRef.current = state;
@@ -227,9 +228,10 @@ export function useAgentRun() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "approve", endpoints: payable.map((x) => x.quoteUrl) }),
         });
-        const data = (await res.json()) as { permission?: PermissionView; message?: string };
+        const data = (await res.json()) as { permission?: PermissionView; token?: string; message?: string };
         if (!res.ok || !data.permission) throw new Error(data.message ?? "Approval failed");
         permission = data.permission;
+        permissionToken.current = data.token ?? null;
         dispatch({ type: "event", event: { type: "permission", permission } });
         workspace.log({ scope: "offchain", type: "permission.approved", message: `Approved ${formatUsdc(permission.capAtomic)} service budget for 10 minutes`, status: "ok" });
       }
@@ -243,7 +245,7 @@ export function useAgentRun() {
           url: x.quoteUrl,
           idempotencyKey: (keys.current[x.agentSlug] ??= newKey()),
         }));
-      await consume("/api/payments", { permissionId: permission.id, purchases });
+      await consume("/api/payments", { permissionId: permission.id, permissionToken: permissionToken.current ?? undefined, purchases });
       dispatch({ type: "phase", phase: "paid" });
     } catch (e) {
       if ((e as Error).name === "AbortError") return;

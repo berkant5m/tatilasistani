@@ -68,7 +68,7 @@ export function GlassCoinsCanvas() {
       } catch {
         return; // No WebGL: keep the CSS background.
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.25 : 1.75));
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
       host.appendChild(renderer.domElement);

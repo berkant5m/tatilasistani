@@ -4,6 +4,7 @@ import { jsonError, readJson } from "@/lib/http/json";
 import { ndjsonResponse } from "@/lib/http/stream";
 import { liveAccess } from "@/lib/payments/access";
 import { purchaseQuote } from "@/lib/payments/execute";
+import { verifyPermission } from "@/lib/payments/permission-token";
 import { toPermissionView } from "@/lib/payments/types";
 import { paymentStore } from "@/lib/store";
 import { readSession } from "@/lib/session";
@@ -12,6 +13,7 @@ export const maxDuration = 120;
 
 const bodySchema = z.object({
   permissionId: z.uuid(),
+  permissionToken: z.string().max(4096).optional(),
   purchases: z
     .array(
       z.object({
@@ -41,6 +43,14 @@ export async function POST(req: Request) {
     body = bodySchema.parse(await readJson(req));
   } catch {
     return jsonError(400, "invalid_request", "Invalid payment request.");
+  }
+
+  // The approval may have been stored by another serverless instance.
+  const store = paymentStore();
+  if (body.permissionToken && !(await store.getPermission(body.permissionId))) {
+    const permission = verifyPermission(body.permissionToken, session.id, Date.now());
+    if (!permission || permission.id !== body.permissionId) return jsonError(403, "permission_invalid", "The spending approval is invalid or expired.");
+    await store.createPermission(permission);
   }
 
   return ndjsonResponse(async (emit) => {

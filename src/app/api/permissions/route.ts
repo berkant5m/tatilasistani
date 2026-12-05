@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { signPermission } from "@/lib/payments/permission-token";
 import { z } from "zod";
 import { serverConfig } from "@/lib/config/server";
 import { discoverAgents } from "@/lib/discovery/discover";
@@ -65,5 +66,5 @@ export async function POST(req: Request) {
     revokedAt: null,
   };
   await store.createPermission(permission);
-  return NextResponse.json({ permission: toPermissionView(permission) }, { headers: noStore });
+  return NextResponse.json({ permission: toPermissionView(permission), token: signPermission(permission) }, { headers: noStore });
 }

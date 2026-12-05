@@ -215,6 +215,12 @@
   50% { opacity: 1; }
 }
 .sm-spot { animation: sm-spot 4.8s ease-in-out infinite; }
+/* Off screen: freeze. Phones: skip the two costliest effects (animated mask, blurred glow copies). */
+[data-paused] * { animation-play-state: paused !important; }
+@media (max-width: 767px) {
+  .sm-spot { animation: none; opacity: 0.7; }
+  .sm-glow-path { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .sm-spot { animation: none; }
   .sm-pulse { animation: none; opacity: 0; }

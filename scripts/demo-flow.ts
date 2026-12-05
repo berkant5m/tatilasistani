@@ -42,5 +42,16 @@ const width = Number(process.env.WIDTH ?? 1440);
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/flow-2-trip-${width}.png`, fullPage: true });
   console.log("trip built", errors.length ? `errors: ${JSON.stringify(errors)}` : "no console errors");
+
+  // Open the trip and, on live runs, seal it on Monad.
+  await page.getByRole("link", { name: /Open trip/ }).click();
+  await page.getByText(/Seal this trip on Monad|Sealed on Monad/).first().waitFor({ timeout: 30_000 });
+  if (process.env.LIVE === "1") {
+    await page.getByRole("button", { name: /Seal on Monad/ }).click();
+    await page.getByRole("heading", { name: "Sealed on Monad" }).waitFor({ timeout: 90_000 });
+    console.log("trip sealed:", await page.getByRole("link", { name: /View on MonadVision/ }).getAttribute("href"));
+  }
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/flow-3-sealed-${width}.png` });
   await browser.close();
 })();

@@ -113,7 +113,7 @@ Visitors can try the whole flow in preview mode. Live payments and sealing run i
 5. On the trip page, rate each service and press **Seal on Monad**.
 6. Open **Network** to see each agent's on-chain identity and ratings.
 
-<div align="center"><img src="docs/images/workspace.png" alt="tatilasistanı agent workspace" width="860"></div>
+<div align="center"><img src="docs/images/trip.png" alt="A trip paid with x402 and sealed on Monad" width="860"></div>
 
 ### Safety by design
 
