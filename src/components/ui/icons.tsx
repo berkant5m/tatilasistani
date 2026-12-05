@@ -1,0 +1,48 @@
+/**
+ * The app's icon vocabulary, backed by Phosphor Icons (MIT). The SSR build has
+ * no React context, so these work in server and client components alike.
+ * Names are kept stable so call sites don't depend on the icon library.
+ */
+export type { Icon as IconType } from "@phosphor-icons/react";
+export {
+  PulseIcon as Activity,
+  ArrowRightIcon as ArrowRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  BedIcon as BedDouble,
+  CarProfileIcon as CarFront,
+  CheckIcon as Check,
+  CompassIcon as Compass,
+  CopyIcon as Copy,
+  CubeIcon as Cube,
+  DownloadSimpleIcon as Download,
+  FileTextIcon as FileText,
+  FingerprintIcon as Fingerprint,
+  KeyIcon as KeyRound,
+  LightningIcon as Lightning,
+  LinkSimpleIcon as Link2,
+  CircleNotchIcon as Loader2,
+  LockSimpleIcon as Lock,
+  MapTrifoldIcon as Map,
+  ListIcon as Menu,
+  MinusIcon as Minus,
+  MonitorIcon as Monitor,
+  GraphIcon as Network,
+  ReceiptIcon as Receipt,
+  ArrowsClockwiseIcon as RefreshCw,
+  ArrowsClockwiseIcon as ArrowsClockwise,
+  ArrowCounterClockwiseIcon as RotateCcw,
+  SailboatIcon as Sailboat,
+  FloppyDiskIcon as Save,
+  SealCheckIcon as SealCheck,
+  MagnifyingGlassIcon as Search,
+  GearSixIcon as Settings,
+  ShieldCheckIcon as ShieldCheck,
+  SparkleIcon as Sparkle,
+  SparkleIcon as Sparkles,
+  WarningCircleIcon as CircleAlert,
+  CircleDashedIcon as CircleDashed,
+  TrashIcon as Trash2,
+  UploadSimpleIcon as Upload,
+  WalletIcon as Wallet,
+  XIcon as X,
+} from "@phosphor-icons/react/ssr";

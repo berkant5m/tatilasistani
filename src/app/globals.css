@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --ink: #101010;
+  --paper: #ffffff;
+  --canvas: #fafaf8;
+  --surface: #f4f4f2;
+  --muted: #626262;
+  --border: #e5e5e2;
+  --violet: #a78bfa;
+  --violet-deep: #6d4fd8;
+  --lime: #c5f45a;
+  --sky: #73d8ff;
+  --coral: #ff866b;
+  --success: #157a49;
+  --warning: #9a5700;
+  --danger: #b42318;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-violet: var(--violet);
+  --color-violet-deep: var(--violet-deep);
+  --color-lime: var(--lime);
+  --color-sky: var(--sky);
+  --color-coral: var(--coral);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-card: 18px;
+  --radius-panel: 14px;
+
+  --shadow-soft: 0 1px 2px rgb(16 16 16 / 0.04), 0 8px 24px -12px rgb(16 16 16 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 16 16 / 0.04), 0 18px 40px -18px rgb(16 16 16 / 0.22);
+
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.8s linear infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .dark-surface :focus-visible {
+    outline-color: var(--paper);
+  }
+  code, kbd, pre, samp {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .container-page { padding-inline: 32px; }
+  }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface) 0%, #ececea 50%, var(--surface) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .grid-dots {
+    background-image: radial-gradient(rgb(16 16 16 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .grid-dots-dark {
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ── Motion primitives ─────────────────────────────────────────────────────── */
+@keyframes word-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(0.35em); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.word-reveal {
+  animation: word-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in {
+  animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hero network: travelling signals along SVG paths (CSS offset-path). */
+.signal {
+  offset-rotate: 0deg;
+  animation: travel var(--dur, 3.2s) cubic-bezier(0.45, 0, 0.25, 1) var(--delay, 0s) infinite;
+  opacity: 0;
+}
+@keyframes travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+.path-draw {
+  stroke-dasharray: 4 6;
+  animation: dash 1.2s linear infinite;
+}
+@keyframes dash {
+  to { stroke-dashoffset: -20; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal, .signal-smil { display: none; }
+  .path-draw { animation: none; }
+}
+
+[data-reveal] {
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* ── Signal Map ────────────────────────────────────────────────────────────── */
+.sm-pulse {
+  stroke-dasharray: 22 200;
+  stroke-dashoffset: 122;
+  opacity: 0;
+  animation-name: sm-pulse;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+}
+@keyframes sm-pulse {
+  0% { stroke-dashoffset: 122; opacity: 0; }
+  4% { opacity: 1; }
+  30% { opacity: 1; }
+  36% { stroke-dashoffset: -22; opacity: 0; }
+  100% { stroke-dashoffset: -22; opacity: 0; }
+}
+.sm-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sm-ring 2.8s ease-out infinite;
+}
+@keyframes sm-ring {
+  0% { transform: scale(0.4); opacity: 0.55; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.sm-chip {
+  opacity: 0;
+  animation-name: sm-chip;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-iteration-count: infinite;
+}
+@keyframes sm-chip {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  6%, 40% { opacity: 1; transform: none; }
+  48%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes sm-spot {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.sm-spot { animation: sm-spot 4.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sm-spot { animation: none; }
+  .sm-pulse { animation: none; opacity: 0; }
+  .sm-ring { animation: none; opacity: 0.25; }
+  .sm-chip { animation: none; opacity: 1; }
+}
+
+/* Header: solid ink pill */
+.header-pill {
+  background-color: var(--ink);
+  box-shadow: 0 10px 30px -18px rgb(16 16 16 / 0.5);
+}
