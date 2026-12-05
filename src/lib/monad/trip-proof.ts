@@ -14,13 +14,19 @@ export interface SealRequest {
 }
 
 export type SealOutcome =
-  | { ok: true; txHash: Hex; blockNumber: string; tripHash: Hex; contract: Address; sealedAt: string }
+  | { ok: true; txHash: Hex | null; blockNumber: string | null; tripHash: Hex; contract: Address; sealedAt: string }
   | { ok: false; status: number; code: string; message: string };
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Seals a trip through the TripProof contract, signed by the traveler-agent
  * (buyer) wallet, which is the contract's allowlisted recorder. One transaction
  * stores the trip hash and writes one ERC-8004 rating per agent.
+ *
+ * The chain is the source of truth: if the RPC fails after sending, or the
+ * trip was already sealed with this exact document, the on-chain seal is
+ * read back instead of reporting a false failure.
  */
 export async function sealTrip(req: SealRequest): Promise<SealOutcome> {
   const { tripProof, buyerKey, rpcUrl } = serverConfig();
@@ -30,8 +36,18 @@ export async function sealTrip(req: SealRequest): Promise<SealOutcome> {
   const tripId = tripKey(req.tripId);
   const tripHash = tripDocumentHash(req.markdown);
 
-  if (await client.readContract({ address: tripProof, abi: tripProofAbi, functionName: "isSealed", args: [tripId] })) {
-    return { ok: false, status: 409, code: "already_sealed", message: "This trip is already sealed on Monad." };
+  const readSeal = async () => {
+    const [hash, , sealedAt] = await client.readContract({ address: tripProof, abi: tripProofAbi, functionName: "seals", args: [tripId] });
+    return sealedAt === 0n ? null : { hash, sealedAt: new Date(Number(sealedAt) * 1000).toISOString() };
+  };
+  const recovered = (seal: { sealedAt: string }, txHash: Hex | null = null, blockNumber: string | null = null): SealOutcome => ({
+    ok: true, txHash, blockNumber, tripHash, contract: tripProof, sealedAt: seal.sealedAt,
+  });
+
+  const existing = await readSeal();
+  if (existing) {
+    if (existing.hash === tripHash) return recovered(existing);
+    return { ok: false, status: 409, code: "already_sealed", message: "This trip was already sealed with a different document." };
   }
 
   // Only real, successful Monad transactions can be referenced as payments.
@@ -42,16 +58,35 @@ export async function sealTrip(req: SealRequest): Promise<SealOutcome> {
 
   const account = privateKeyToAccount(buyerKey);
   const args = [tripId, tripHash, req.ratings.map((r) => r.agentId), req.ratings.map((r) => r.stars), req.payments, ""] as const;
+
+  let request;
   try {
-    const { request } = await client.simulateContract({ account, address: tripProof, abi: tripProofAbi, functionName: "sealTrip", args });
-    const wallet = createWalletClient({ account, chain: monadTestnet, transport: http(rpcUrl, { timeout: 15_000 }) });
-    const txHash = await wallet.writeContract(request);
-    const receipt = await client.waitForTransactionReceipt({ hash: txHash, timeout: 60_000 });
-    if (receipt.status !== "success") return { ok: false, status: 502, code: "reverted", message: "The seal transaction reverted." };
-    return { ok: true, txHash, blockNumber: receipt.blockNumber.toString(), tripHash, contract: tripProof, sealedAt: new Date().toISOString() };
+    ({ request } = await client.simulateContract({ account, address: tripProof, abi: tripProofAbi, functionName: "sealTrip", args }));
   } catch (e) {
     const revert = e instanceof BaseError ? e.walk((err) => err instanceof ContractFunctionRevertedError) : null;
     const reason = revert instanceof ContractFunctionRevertedError ? (revert.data?.errorName ?? revert.reason) : undefined;
-    return { ok: false, status: 502, code: "seal_failed", message: reason ? `Contract rejected the seal: ${reason}.` : "Could not send the seal transaction." };
+    console.error("[seal] simulate failed:", errorText(e));
+    return { ok: false, status: 502, code: "seal_failed", message: reason ? `Contract rejected the seal: ${reason}.` : "Monad did not accept the seal. Please try again." };
   }
+
+  let txHash: Hex | null = null;
+  try {
+    const wallet = createWalletClient({ account, chain: monadTestnet, transport: http(rpcUrl, { timeout: 20_000, retryCount: 2 }) });
+    txHash = await wallet.writeContract(request);
+    const receipt = await client.waitForTransactionReceipt({ hash: txHash, timeout: 45_000, retryCount: 10 });
+    if (receipt.status !== "success") return { ok: false, status: 502, code: "reverted", message: "The seal transaction reverted." };
+    return recovered({ sealedAt: new Date().toISOString() }, txHash, receipt.blockNumber.toString());
+  } catch (e) {
+    console.error("[seal] send/receipt failed:", errorText(e), txHash ?? "no tx hash");
+  }
+
+  // The transaction may have landed even though the RPC call failed.
+  for (let i = 0; i < 6; i++) {
+    await sleep(1_500);
+    const seal = await readSeal().catch(() => null);
+    if (seal?.hash === tripHash) return recovered(seal, txHash);
+  }
+  return { ok: false, status: 502, code: "seal_failed", message: "Could not confirm the seal on Monad. Please try again in a moment." };
 }
+
+const errorText = (e: unknown) => (e instanceof BaseError ? e.shortMessage : e instanceof Error ? e.message : String(e)).slice(0, 300);

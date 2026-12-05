@@ -33,8 +33,9 @@ export interface TripPayment {
 
 /** A trip sealed on Monad through the TripProof contract. */
 export interface TripSeal {
-  txHash: string;
-  blockNumber: string;
+  /** null when the seal was recovered from the contract without its transaction hash. */
+  txHash: string | null;
+  blockNumber: string | null;
   /** keccak256 of the sealed trip.md (see `sealSource`). */
   tripHash: string;
   contract: string;
@@ -178,7 +179,7 @@ export function toTripMarkdown(trip: Trip, opts: { includeReceipts: boolean }): 
       "",
       `- Fingerprint: \`${p.tripHash}\` (keccak256 of this file without this section)`,
       `- Ratings: ${p.ratings.map((r) => `${r.agentName} ${r.stars}/5`).join(" · ")}`,
-      `- Transaction: block ${p.blockNumber} · [${p.txHash.slice(0, 10)}…](${explorer.tx(p.txHash)})`,
+      p.txHash ? `- Transaction: block ${p.blockNumber} · [${p.txHash.slice(0, 10)}…](${explorer.tx(p.txHash)})` : `- Contract: [${p.contract}](${explorer.address(p.contract)})`,
     );
   }
   return serializeFrontMatter(front, lines.join("\n"));

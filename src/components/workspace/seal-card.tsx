@@ -36,7 +36,7 @@ export function SealCard({ trip }: { trip: Trip }) {
       if (!res.ok) throw new Error(data.message ?? "Could not seal this trip.");
       const proof: TripSeal = { ...data, ratings: agents.map((a) => ({ ...a, stars: stars[a.agentId] ?? 5 })) };
       workspace.updateTrip(trip.id, { proof });
-      workspace.log({ scope: "onchain", type: "trip.sealed", txHash: proof.txHash, message: `Trip sealed · block ${proof.blockNumber}`, status: "ok" });
+      workspace.log({ scope: "onchain", type: "trip.sealed", txHash: proof.txHash ?? undefined, message: proof.blockNumber ? `Trip sealed · block ${proof.blockNumber}` : "Trip sealed", status: "ok" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not seal this trip.");
     } finally {
@@ -96,7 +96,7 @@ function Sealed({ proof }: { proof: TripSeal }) {
           <SealCheck className="size-5" weight="fill" aria-hidden />
           <h2 className="text-[16px] font-semibold">Sealed on Monad</h2>
         </div>
-        <p className="mt-1 text-[13px] text-white/75">{new Date(proof.sealedAt).toLocaleString()} · block {proof.blockNumber}</p>
+        <p className="mt-1 text-[13px] text-white/75">{new Date(proof.sealedAt).toLocaleString()}{proof.blockNumber ? ` · block ${proof.blockNumber}` : ""}</p>
         <ul className="mt-4 space-y-2">
           {proof.ratings.map((r) => (
             <li key={r.agentId} className="flex items-center justify-between gap-3 text-[13px]">
@@ -111,7 +111,7 @@ function Sealed({ proof }: { proof: TripSeal }) {
           <div className="flex justify-between gap-3"><dt className="text-white/60">Fingerprint</dt><dd>{shortHash(proof.tripHash, 6)}</dd></div>
           <div className="flex justify-between gap-3"><dt className="text-white/60">Contract</dt><dd>{shortHash(proof.contract, 4)}</dd></div>
         </dl>
-        <a href={explorer.tx(proof.txHash)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-[#3a1ca8] transition-opacity hover:opacity-90">
+        <a href={proof.txHash ? explorer.tx(proof.txHash) : explorer.address(proof.contract)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-[#3a1ca8] transition-opacity hover:opacity-90">
           View on MonadVision <ArrowUpRight className="size-3.5" weight="bold" aria-hidden />
         </a>
       </div>
